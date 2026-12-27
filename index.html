@@ -187,45 +187,45 @@
       'Adjust estimated starting weights to your actual strength. Machine weights vary.',
     ];
 
-    // STRENGTH GOALS — what a balanced, athletic build should lift, as a multiple of
-    // body weight (bwx), so goals scale with your latest weigh-in. Ratios keep the
-    // body in proportion: rows ≈ incline press, pulldowns/cable rows = 0.75× bench,
-    // squat/RDL ≥ bench, shoulders and arms scaled to chest and back.
-    // Healthy intermediate level, not elite. Weights round to the exercise's jump.
+    // STRENGTH GOALS — muscle and definition for a lifter in his 70s, as a multiple of
+    // body weight (bwx), so goals scale with your latest weigh-in. Every goal sits at
+    // the top of the exercise's own rep range, so reaching it means controlled reps,
+    // not a near-max grind. Pulling and leg work keep pace with pressing.
+    // Weights round to the exercise's jump.
     //   { bwx: × body weight, r: reps }   — body-weight based (default)
     //   { w: lb, r: reps }                — fixed goal (bodyweight moves: added lb, 0 = BW only)
     var GOALS = {
-      m1: { bwx: 0.35, r: 10 },  // Incline DB Press (each)        175 lb → 60s
+      m1: { bwx: 0.26, r: 10 },  // Incline DB Press (each)        175 lb → 45s
       m2: { w: 0,      r: 10 },  // Pull-Ups                        10 bodyweight reps
-      m3: { bwx: 1.00, r: 8  },  // Flat Bench Press                → 175
-      m4: { bwx: 0.35, r: 10 },  // Chest-Supported DB Row (each)   → 60s
-      m5: { bwx: 0.10, r: 12 },  // DB Lateral Raises (each)        → 17.5s
-      m6: { bwx: 0.20, r: 10 },  // DB Biceps Curls (each)          → 35s
-      t1: { bwx: 1.25, r: 8  },  // Barbell Squats                  → 220
-      t2: { bwx: 1.15, r: 10 },  // Romanian Deadlifts              → 200
-      t3: { bwx: 0.17, r: 10 },  // Walking Lunges (each)           → 30s
-      t4: { bwx: 0.55, r: 12 },  // Seated Leg Curls                → 95
+      m3: { bwx: 0.75, r: 10 },  // Flat Bench Press                → 130
+      m4: { bwx: 0.29, r: 12 },  // Chest-Supported DB Row (each)   → 50s
+      m5: { bwx: 0.09, r: 15 },  // DB Lateral Raises (each)        → 15s
+      m6: { bwx: 0.17, r: 12 },  // DB Biceps Curls (each)          → 30s
+      t1: { bwx: 0.89, r: 10 },  // Barbell Squats                  → 155
+      t2: { bwx: 0.89, r: 10 },  // Romanian Deadlifts              → 155
+      t3: { bwx: 0.14, r: 10 },  // Walking Lunges (each)           → 25s
+      t4: { bwx: 0.46, r: 12 },  // Seated Leg Curls                → 80
       t6: { w: 0,      r: 15 },  // Hanging Leg Raises              15 reps
-      h1: { bwx: 0.25, r: 10 },  // Seated DB Shoulder Press (each) → 45s
-      h2: { bwx: 0.75, r: 10 },  // Lat Pulldowns                   → 130
+      h1: { bwx: 0.20, r: 10 },  // Seated DB Shoulder Press (each) → 35s
+      h2: { bwx: 0.69, r: 12 },  // Lat Pulldowns                   → 120
       h3: { w: 0,      r: 12 },  // Chest Dips                      12 bodyweight reps
-      h4: { bwx: 0.75, r: 10 },  // Seated Cable Rows               → 130
-      h5: { bwx: 0.08, r: 12 },  // Cable Lateral Raises (per side) → 15
-      h6: { bwx: 0.10, r: 15 },  // Rear Delt Flyes (each)          → 17.5s
-      h7: { bwx: 0.20, r: 10 },  // Hammer Curls (each)             → 35s
-      h8: { bwx: 0.35, r: 12 },  // Triceps Pushdowns               → 60
-      s1: { bwx: 1.85, r: 12 },  // Leg Press (added plates)        → 320
-      s2: { bwx: 0.17, r: 10 },  // Bulgarian Split Squats (each)   → 30s
-      s3: { bwx: 1.35, r: 10 },  // Barbell Hip Thrusts             → 240
-      s4: { bwx: 0.55, r: 12 },  // Leg Curls                       → 95
-      s5: { bwx: 0.50, r: 15 },  // Seated Calf Raises (added)      → 90
-      s6: { bwx: 0.40, r: 15 },  // Cable Crunches                  → 70
+      h4: { bwx: 0.69, r: 12 },  // Seated Cable Rows               → 120
+      h5: { bwx: 0.07, r: 15 },  // Cable Lateral Raises (per side) → 12.5
+      h6: { bwx: 0.09, r: 15 },  // Rear Delt Flyes (each)          → 15s
+      h7: { bwx: 0.17, r: 12 },  // Hammer Curls (each)             → 30s
+      h8: { bwx: 0.29, r: 12 },  // Triceps Pushdowns               → 50
+      s1: { bwx: 1.25, r: 12 },  // Leg Press (added plates)        → 220
+      s2: { bwx: 0.14, r: 10 },  // Bulgarian Split Squats (each)   → 25s
+      s3: { bwx: 1.03, r: 12 },  // Barbell Hip Thrusts             → 180
+      s4: { bwx: 0.46, r: 12 },  // Leg Curls                       → 80
+      s5: { bwx: 0.40, r: 15 },  // Seated Calf Raises (added)      → 70
+      s6: { bwx: 0.34, r: 15 },  // Cable Crunches                  → 60
       // t5 Standing Calf Raises: machine-dependent — set your own goal in the app
     };
-    var GOALS_VERSION = 4;
+    var GOALS_VERSION = 5;
     // Earlier default goals, so saved data still on them moves to the new ones
     // (goals you edited yourself are left alone). v1 and v2 were fixed
-    // "weightxreps" targets. v3 was the previous body-weight set.
+    // "weightxreps" targets. v3 and v4 were heavier body-weight sets.
     var OLD_DEFAULT_GOALS = [
       { m1:'70x10', m2:'25x8', m3:'205x8', m4:'75x10', m5:'25x15', m6:'40x10',
         t1:'245x8', t2:'225x10', t3:'50x10', t4:'130x12', t6:'0x15', h1:'60x10', h2:'180x10',
@@ -241,6 +241,13 @@
         h2:{ bwx: 0.75, r: 10 }, h3:{ w: 0, r: 12 }, h4:{ bwx: 0.75, r: 10 }, h5:{ bwx: 0.08, r: 12 },
         h6:{ bwx: 0.10, r: 15 }, h7:{ bwx: 0.17, r: 10 }, h8:{ bwx: 0.35, r: 12 }, s1:{ bwx: 1.25, r: 12 },
         s2:{ bwx: 0.17, r: 10 }, s3:{ bwx: 1.15, r: 10 }, s4:{ bwx: 0.55, r: 12 }, s5:{ bwx: 0.50, r: 15 },
+        s6:{ bwx: 0.40, r: 15 } },
+      { m1:{ bwx: 0.35, r: 10 }, m2:{ w: 0, r: 10 }, m3:{ bwx: 1.00, r: 8 }, m4:{ bwx: 0.35, r: 10 },
+        m5:{ bwx: 0.10, r: 12 }, m6:{ bwx: 0.20, r: 10 }, t1:{ bwx: 1.25, r: 8 }, t2:{ bwx: 1.15, r: 10 },
+        t3:{ bwx: 0.17, r: 10 }, t4:{ bwx: 0.55, r: 12 }, t6:{ w: 0, r: 15 }, h1:{ bwx: 0.25, r: 10 },
+        h2:{ bwx: 0.75, r: 10 }, h3:{ w: 0, r: 12 }, h4:{ bwx: 0.75, r: 10 }, h5:{ bwx: 0.08, r: 12 },
+        h6:{ bwx: 0.10, r: 15 }, h7:{ bwx: 0.20, r: 10 }, h8:{ bwx: 0.35, r: 12 }, s1:{ bwx: 1.85, r: 12 },
+        s2:{ bwx: 0.17, r: 10 }, s3:{ bwx: 1.35, r: 10 }, s4:{ bwx: 0.55, r: 12 }, s5:{ bwx: 0.50, r: 15 },
         s6:{ bwx: 0.40, r: 15 } },
     ];
     var DEFAULT_BODYWEIGHT = 175;
