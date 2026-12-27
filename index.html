@@ -107,16 +107,13 @@
     .field input { width: 100%; background: #faf7f2; border: 1px solid #e0d9cc; border-radius: 2px; font-size: 13px; font-weight: 700; padding: 8px 10px; color: #111; outline: none; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Cardio / recovery */
+    /* Goals / lists */
     .goal-row { padding: 9px 14px 10px; border-bottom: 1px solid #ece7de; cursor: pointer; }
     .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 9px; letter-spacing: 1px; font-weight: 800; color: #555; margin-bottom: 5px; }
     .goal-top .pct { font-size: 11px; font-weight: 900; white-space: nowrap; }
     .goal-bar { height: 6px; background: #ece7de; border-radius: 3px; overflow: hidden; }
     .goal-bar > div { height: 100%; border-radius: 3px; }
     .goal-set { font-size: 9px; letter-spacing: 1.5px; font-weight: 800; color: #999; }
-    .cardio-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px 14px 14px; }
-    .cardio-head { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px 14px 0; }
-    .cardio-head div { font-size: 9px; color: #444; letter-spacing: 2px; text-align: center; font-weight: 800; }
     .list { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #333; }
     .done-chip { display: inline-block; font-size: 9px; letter-spacing: 1.5px; font-weight: 800; padding: 3px 8px; border-radius: 2px; background: #e6f5ec; color: #0e7c47; border: 1px solid #9ed4b3; }
 
@@ -168,8 +165,6 @@
     var TYPE_COLORS = {
       upper:    '#7c3aed',
       lower:    '#c2531c',
-      cardio:   '#0e9f6e',
-      recovery: '#6b7280',
       plan:     '#111111',
     };
 
@@ -263,8 +258,6 @@
       return { id: id, name: name, lo: lo, hi: hi, rx: rx, c: !!opts.c, inc: opts.inc || 5, bw: !!opts.bw, unit: opts.unit || '', goal: GOALS[id] ? clone(GOALS[id]) : null, sets: sets };
     }
 
-    // Starting treadmill settings for each cardio day (editable in the app)
-    var CARDIO_DEFAULT = { mph: 3.0, incline: 5, min: 20 };
     function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
     var INITIAL_DATA = {
@@ -287,7 +280,6 @@
           ex('t5', 'Standing Calf Raises',     12, 15, 0,    '3 × 12–15 @ Machine-dependent',    { inc: 10 }),
           ex('t6', 'Hanging Leg Raises',       10, 15, 0,    '3 × 10–15 @ Bodyweight',           { bw: true }),
         ]},
-        { id: 'wed', tag: 'WED', label: 'CARDIO', focus: 'Treadmill Incline Walking', type: 'cardio', cardio: clone(CARDIO_DEFAULT) },
         { id: 'thu', tag: 'THU', label: 'UPPER B', focus: 'Shoulders, Back & Arms', type: 'upper', notes: '', exercises: [
           ex('h1', 'Seated DB Shoulder Press', 8, 10,  25,   '3 × 8–10 @ 25 lb each',            { c: true, unit: 'EACH' }),
           ex('h2', 'Lat Pulldowns',            10, 12, 90,   '3 × 10–12 @ 90 lb',                { c: true }),
@@ -298,7 +290,6 @@
           ex('h7', 'Hammer Curls',             10, 12, 20,   '3 × 10–12 @ 20 lb each',           { unit: 'EACH' }),
           ex('h8', 'Triceps Pushdowns',        10, 12, 35,   '3 × 10–12 @ 35 lb'),
         ]},
-        { id: 'fri', tag: 'FRI', label: 'RECOVERY', focus: 'Rest & Mobility', type: 'recovery' },
         { id: 'sat', tag: 'SAT', label: 'LOWER B', focus: 'Legs, Glutes & Abs', type: 'lower', notes: '', exercises: [
           ex('s1', 'Leg Press',                10, 12, 90,   '3 × 10–12 @ 90 lb added plates',   { c: true, inc: 10 }),
           ex('s2', 'Bulgarian Split Squats',   8, 10,  15,   '3 × 8–10 @ 15 lb each',            { c: true, unit: 'EACH' }),
@@ -307,7 +298,6 @@
           ex('s5', 'Seated Calf Raises',       12, 15, 45,   '3 × 12–15 @ 45 lb added plates',   { inc: 10 }),
           ex('s6', 'Cable Crunches',           12, 15, 45,   '3 × 12–15 @ 45 lb'),
         ]},
-        { id: 'sun', tag: 'SUN', label: 'CARDIO', focus: 'Treadmill Incline Walking', type: 'cardio', cardio: clone(CARDIO_DEFAULT) },
       ],
       history: [], // { date, dayId, label, items?: [{ exId, name, sets }] }
       weeks: [],   // weekly progress tracker entries
@@ -341,7 +331,17 @@
     function fmtClock(sec) { return Math.floor(sec / 60) + ':' + pad2(sec % 60); }
     function num(v) { return isFinite(Number(v)) && v !== '' ? Number(v) : 0; }
 
-    // Workout name used for tabs/headers; repeated names get numbered (CARDIO 1, CARDIO 2)
+    // Today's lift day, or the next one coming up when today has no workout
+    function scheduledDayId() {
+      var t = new Date().getDay();
+      for (var i = 0; i < 7; i++) {
+        var id = DAY_ORDER[(t + i) % 7];
+        if (findDay(id)) return id;
+      }
+      return 'plan';
+    }
+
+    // Workout name used for tabs/headers; repeated names get numbered
     function tabLabel(day) {
       var same = STATE.data.days.filter(function(d){ return d.label === day.label; });
       return same.length > 1 ? day.label + ' ' + (same.indexOf(day) + 1) : day.label;
@@ -442,14 +442,6 @@
     function goalBar(pct) {
       return '<div class="goal-bar"><div style="width:' + Math.min(pct, 100) + '%;background:' + goalColor(pct) + '"></div></div>';
     }
-    function lastCardioFor(dayId) {
-      var h = STATE.data.history;
-      for (var i = h.length - 1; i >= 0; i--) {
-        if (h[i].dayId === dayId && h[i].cardio) return { date: h[i].date, cardio: h[i].cardio };
-      }
-      return null;
-    }
-
     function loggedOn(dayId, iso) {
       return STATE.data.history.some(function(h){ return h.dayId === dayId && h.date === iso; });
     }
@@ -475,15 +467,10 @@
     function normalize(data) {
       data.history = Array.isArray(data.history) ? data.history : [];
       data.weeks = Array.isArray(data.weeks) ? data.weeks : [];
+      // Cardio and recovery days were removed from the plan; drop them from older
+      // saves and backups. Their past sessions stay in history.
+      data.days = data.days.filter(function(d){ return d.type !== 'cardio' && d.type !== 'recovery'; });
       data.days.forEach(function(d) {
-        if (d.type === 'cardio') {
-          var c = d.cardio || clone(CARDIO_DEFAULT);
-          d.cardio = {
-            mph: c.mph === '' ? '' : num(c.mph),
-            incline: c.incline === '' ? '' : num(c.incline),
-            min: c.min === '' ? '' : num(c.min),
-          };
-        }
         if (!d.exercises) return;
         d.exercises.forEach(function(e) {
           // Only shipped defaults move forward. A fixed weight/reps goal the user
@@ -612,12 +599,6 @@
         window.scrollTo(0, 0);
       },
 
-      updateCardio: function(dayId, field, value) {
-        findDay(dayId).cardio[field] = value === '' ? '' : Number(value);
-        scheduleSave();
-        // No re-render — preserve input focus
-      },
-
       updateSet: function(dayId, exId, idx, field, value) {
         findEx(dayId, exId).sets[idx][field] = value === '' ? '' : Number(value);
         scheduleSave();
@@ -728,7 +709,6 @@
             return { exId: e.id, name: e.name, sets: clone(e.sets) };
           });
         }
-        if (day.cardio) entry.cardio = clone(day.cardio);
         var h = STATE.data.history.filter(function(x){ return !(x.dayId === dayId && x.date === date); });
         h.push(entry);
         h.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
@@ -881,9 +861,7 @@
         var day = findDay(STATE.activeDay);
         var accent = TYPE_COLORS[day.type];
         body = renderDayHeader(day, accent);
-        if (day.type === 'cardio') body += renderCardio(day, accent);
-        else if (day.type === 'recovery') body += renderRecovery(day, accent);
-        else body += renderLiftDay(day, accent);
+        body += renderLiftDay(day, accent);
       }
       return '<div class="app">' +
         renderHeader() +
@@ -894,8 +872,8 @@
 
     function renderHeader() {
       var today = todayDayId();
-      var tabs = DAY_ORDER.slice(1).concat(['sun']).map(function(id) {
-        var d = findDay(id);
+      var tabs = STATE.data.days.map(function(d) {
+        var id = d.id;
         var active = id === STATE.activeDay;
         var c = TYPE_COLORS[d.type];
         var style = active ? 'background:' + c + ';color:#fff;border-color:' + c + ';' : '';
@@ -927,8 +905,6 @@
       if (day.exercises) {
         var totalSets = day.exercises.reduce(function(a, e){ return a + e.sets.length; }, 0);
         right = '<div class="day-set-count">' + totalSets + ' SETS</div>';
-      } else if (day.type === 'cardio') {
-        right = '<div class="day-set-count">' + (num(day.cardio.min) || 0) + ' MIN</div>';
       }
       return '<div class="day-section">' +
         '<div class="day-header">' +
@@ -1069,46 +1045,13 @@
       return '<button class="add-ex-btn" onclick="app.startAdd()">+ ADD EXERCISE</button>';
     }
 
-    function renderCardio(day, accent) {
-      var c = day.cardio;
-      var last = lastCardioFor(day.id);
-      var lastText = last
-        ? 'LAST ' + shortDate(last.date) + ': ' + last.cardio.mph + ' MPH · ' + last.cardio.incline + '% · ' + last.cardio.min + ' MIN'
-        : '';
-      function input(field, mode) {
-        return '<input class="num-input" type="number" inputmode="' + mode + '" step="any" value="' + esc(c[field]) + '" ' +
-          'onfocus="this.style.borderColor=\'' + accent + '\';this.style.boxShadow=\'0 0 0 2px ' + accent + '22\'" ' +
-          'onblur="this.style.borderColor=\'#e0d9cc\';this.style.boxShadow=\'none\';app.refreshAfterEdit()" ' +
-          'oninput="app.updateCardio(\'' + day.id + '\',\'' + field + '\',this.value)">';
-      }
-      return '<div class="ex-list">' +
-        '<div class="card">' +
-          '<div class="ex-header"><div class="ex-name">Treadmill Incline Walking</div></div>' +
-          (lastText ? '<div class="rx-row"><span class="last" style="margin-left:0;text-align:left">' + esc(lastText) + '</span></div>' : '') +
-          '<div class="cardio-head"><div>SPEED (MPH)</div><div>INCLINE (%)</div><div>MINUTES</div></div>' +
-          '<div class="cardio-row">' + input('mph', 'decimal') + input('incline', 'decimal') + input('min', 'numeric') + '</div>' +
-        '</div>' +
-        renderLogButton(day, accent, '✓ LOG CARDIO') +
-      '</div>';
-    }
-
-    function renderRecovery(day, accent) {
-      return '<div class="ex-list">' +
-        '<div class="panel">' +
-          '<div class="panel-label">TODAY</div>' +
-          '<ul class="list"><li>Rest or easy walking</li><li>Light stretching or mobility if desired</li></ul>' +
-        '</div>' +
-        renderLogButton(day, accent, '✓ MARK RECOVERY DONE') +
-      '</div>';
-    }
-
     function renderPlan() {
       var monday = mondayOf(new Date());
       // One cell per workout, ticked if it was logged any day this week (Mon-Sun),
       // so it works whichever day you actually did it. The next workout is outlined.
       var weekStart = isoDate(monday);
       var weekEnd = isoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6));
-      var upNext = nextDayId() || todayDayId();
+      var upNext = nextDayId() || scheduledDayId();
       var weekCells = STATE.data.days.map(function(d) {
         var logs = STATE.data.history.filter(function(h) {
           return h.dayId === d.id && h.date >= weekStart && h.date <= weekEnd;
@@ -1158,7 +1101,7 @@
         '</div>' +
         '<div class="ex-list">' +
           '<div class="panel">' +
-            '<div class="panel-label">THIS WEEK · 4 LIFT + 2 CARDIO + 1 RECOVERY</div>' +
+            '<div class="panel-label">THIS WEEK · 4 LIFTS</div>' +
             '<div style="font-size:9px;color:#888;margin:-4px 0 10px">RED OUTLINE = UP NEXT</div>' +
             '<div class="week-grid">' + weekCells + '</div>' +
           '</div>' +
@@ -1236,7 +1179,7 @@
     // INIT
     // =========================================================================
     // Open on the workout after the most recently logged one (latest date, then
-    // latest log time), following the plan order and wrapping CARDIO 2 -> UPPER A.
+    // latest log time), following the plan order and wrapping LOWER B -> UPPER A.
     // Falls back to today's scheduled workout if nothing has been logged yet.
     function lastLoggedDayId() {
       var best = null;
@@ -1256,7 +1199,7 @@
       var i = days.findIndex(function(d){ return d.id === last; });
       return days[(i + 1) % days.length].id;
     }
-    STATE.activeDay = nextDayId() || todayDayId();
+    STATE.activeDay = nextDayId() || scheduledDayId();
     render();
   </script>
 </body>
