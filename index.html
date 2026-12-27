@@ -188,7 +188,7 @@
     // set highest, at the top of each rep range. Weights round to the exercise's jump.
     //   { bwx: × body weight, r: reps }   — body-weight based (default)
     //   { w: lb, r: reps }                — fixed goal (bodyweight moves: added lb, 0 = BW only)
-    var GOALS = {
+    var TROY_GOALS = {
       m1: { bwx: 0.37, r: 10 },   // Incline DB Press (each)           175 lb → 65
       m2: { bwx: 0.14, r: 10 },   // Pull-Ups                          175 lb → BW+25
       m3: { bwx: 1, r: 10 },      // Flat Bench Press                  175 lb → 175
@@ -216,10 +216,40 @@
       s6: { bwx: 0.57, r: 15 },   // Cable Crunches                    175 lb → 100
       // t5 Standing Calf Raises: machine-dependent — set your own goal in the app
     };
-    var GOALS_VERSION = 6;
+    // LEVEL 1 — the default goals: about 80% of Troy, same reps. Once one is hit, the app
+    // offers to move that exercise up to its Troy goal.
+    var GOALS = {
+      m1: { bwx: 0.296, r: 10 },  // Incline DB Press (each)           175 lb → 50
+      m2: { w: 0, r: 10 },        // Pull-Ups                          10 bodyweight reps
+      m3: { bwx: 0.8, r: 10 },    // Flat Bench Press                  175 lb → 140
+      m4: { bwx: 0.368, r: 12 },  // Chest-Supported DB Row (each)     175 lb → 65
+      m5: { bwx: 0.092, r: 15 },  // DB Lateral Raises (each)          175 lb → 15
+      m6: { bwx: 0.184, r: 12 },  // DB Biceps Curls (each)            175 lb → 30
+      t1: { bwx: 0.96, r: 10 },   // Barbell Squats                    175 lb → 170
+      t2: { bwx: 0.96, r: 10 },   // Romanian Deadlifts                175 lb → 170
+      t3: { bwx: 0.184, r: 10 },  // Walking Lunges (each)             175 lb → 30
+      t4: { bwx: 0.552, r: 12 },  // Seated Leg Curls                  175 lb → 95
+      t6: { w: 0, r: 12 },        // Hanging Leg Raises                12 bodyweight reps
+      h1: { bwx: 0.272, r: 10 },  // Seated DB Shoulder Press (each)   175 lb → 50
+      h2: { bwx: 0.728, r: 12 },  // Lat Pulldowns                     175 lb → 125
+      h3: { w: 0, r: 12 },        // Chest Dips                        12 bodyweight reps
+      h4: { bwx: 0.728, r: 12 },  // Seated Cable Rows                 175 lb → 125
+      h5: { bwx: 0.08, r: 15 },   // Cable Lateral Raises (per side)   175 lb → 15
+      h6: { bwx: 0.092, r: 15 },  // Rear Delt Flyes (each)            175 lb → 15
+      h7: { bwx: 0.184, r: 12 },  // Hammer Curls (each)               175 lb → 30
+      h8: { bwx: 0.368, r: 12 },  // Triceps Pushdowns                 175 lb → 65
+      s1: { bwx: 1.648, r: 12 },  // Leg Press (added plates)          175 lb → 290
+      s2: { bwx: 0.184, r: 10 },  // Bulgarian Split Squats (each)     175 lb → 30
+      s3: { bwx: 1.232, r: 12 },  // Barbell Hip Thrusts               175 lb → 220
+      s4: { bwx: 0.552, r: 12 },  // Leg Curls                         175 lb → 95
+      s5: { bwx: 0.504, r: 15 },  // Seated Calf Raises (added)        175 lb → 90
+      s6: { bwx: 0.456, r: 15 },  // Cable Crunches                    175 lb → 80
+      // t5 Standing Calf Raises: machine-dependent — set your own goal in the app
+    };
+    var GOALS_VERSION = 7;
     // Earlier default goals, so saved data still on them moves to the new ones
     // (goals you edited yourself are left alone). v1 and v2 were fixed
-    // "weightxreps" targets. v3 to v5 were earlier body-weight sets.
+    // "weightxreps" targets. v3 to v5 were earlier body-weight sets. v6 was Troy.
     var OLD_DEFAULT_GOALS = [
       { m1:'70x10', m2:'25x8', m3:'205x8', m4:'75x10', m5:'25x15', m6:'40x10',
         t1:'245x8', t2:'225x10', t3:'50x10', t4:'130x12', t6:'0x15', h1:'60x10', h2:'180x10',
@@ -250,6 +280,7 @@
         h6:{ bwx: 0.09, r: 15 }, h7:{ bwx: 0.17, r: 12 }, h8:{ bwx: 0.29, r: 12 }, s1:{ bwx: 1.25, r: 12 },
         s2:{ bwx: 0.14, r: 10 }, s3:{ bwx: 1.03, r: 12 }, s4:{ bwx: 0.46, r: 12 }, s5:{ bwx: 0.40, r: 15 },
         s6:{ bwx: 0.34, r: 15 } },
+      TROY_GOALS,
     ];
     var DEFAULT_BODYWEIGHT = 175;
 
@@ -269,6 +300,7 @@
     var INITIAL_DATA = {
       plan: PLAN_ID,
       version: 1,
+      goalsVersion: GOALS_VERSION,
       days: [
         { id: 'mon', tag: 'MON', label: 'UPPER A', focus: 'Chest & Back', type: 'upper', notes: '', exercises: [
           ex('m1', 'Incline DB Press',         8, 10,  35,   '3 × 8–10 @ 35 lb each',            { c: true, unit: 'EACH' }),
@@ -444,6 +476,17 @@
       var g = e.goal, u = e.unit ? ' ' + e.unit : '', w = goalWeight(e);
       if (e.bw) return (w > 0 ? 'BW+' + w : 'BW') + ' × ' + g.r;
       return w + ' LB' + u + ' × ' + g.r;
+    }
+    function sameGoal(a, b) {
+      return !!a && !!b && (a.bwx == null ? null : a.bwx) === (b.bwx == null ? null : b.bwx) &&
+        num(a.w) === num(b.w) && num(a.r) === num(b.r);
+    }
+    // 1 = Level 1 default, 2 = Troy, 0 = a goal typed in by hand
+    function goalLevel(e) {
+      return sameGoal(e.goal, GOALS[e.id]) ? 1 : sameGoal(e.goal, TROY_GOALS[e.id]) ? 2 : 0;
+    }
+    function troyText(e) {
+      return goalText(Object.assign({}, e, { goal: TROY_GOALS[e.id] }));
     }
     function goalBar(pct) {
       return '<div class="goal-bar"><div style="width:' + Math.min(pct, 100) + '%;background:' + goalColor(pct) + '"></div></div>';
@@ -658,11 +701,19 @@
       cancelAdd: function() { STATE.adding = false; STATE.newExName = ''; render(); },
       setNewExName: function(value) { STATE.newExName = value; },
 
+      levelUp: function(dayId, exId) {
+        var e = findEx(dayId, exId);
+        if (!TROY_GOALS[e.id]) return;
+        e.goal = clone(TROY_GOALS[e.id]);
+        scheduleSave();
+        render();
+      },
+
       editGoal: function(dayId, exId) {
         var e = findEx(dayId, exId);
         var g = e.goal ? { w: goalWeight(e), r: e.goal.r } : { w: '', r: e.hi };
         var auto = GOALS[e.id] && GOALS[e.id].bwx != null
-          ? '\nType AUTO to use the body-weight goal (' + Math.round(GOALS[e.id].bwx * 100) + '% of body weight).' : '';
+          ? '\nType AUTO to use the Level 1 goal (' + Math.round(GOALS[e.id].bwx * 100) + '% of body weight).' : '';
         var wMsg = e.bw
           ? 'Goal for ' + e.name + ':\nAdded weight in lb (0 = bodyweight only).\nLeave empty to remove the goal.'
           : 'Goal for ' + e.name + ':\nWeight in lb' + (e.unit ? ' (' + e.unit.toLowerCase() + ')' : '') + '.\nLeave empty to remove the goal.' + auto;
@@ -987,9 +1038,14 @@
       var gp = goalProgress(e);
       var goalSection = '<div class="goal-row" onclick="app.editGoal(\'' + dayId + '\',\'' + e.id + '\')">';
       if (gp) {
-        var status = gp.pct >= 100 ? '✓ GOAL HIT' : gp.pct + '% · ' + (100 - gp.pct) + '% TO GO';
-        goalSection += '<div class="goal-top"><span>GOAL: ' + esc(goalText(e)) + '</span>' +
+        var level = goalLevel(e);
+        var status = gp.pct >= 100 ? (level === 1 ? '✓ LEVEL 1 HIT' : level === 2 ? '✓ TROY HIT' : '✓ GOAL HIT') : gp.pct + '% · ' + (100 - gp.pct) + '% TO GO';
+        goalSection += '<div class="goal-top"><span>' + (level === 1 ? 'LEVEL 1 GOAL: ' : level === 2 ? 'TROY GOAL: ' : 'GOAL: ') + esc(goalText(e)) + '</span>' +
           '<span class="pct" style="color:' + goalColor(gp.pct) + '">' + status + '</span></div>' + goalBar(gp.pct);
+        if (level === 1 && gp.pct >= 100) {
+          goalSection += '<button class="primary-btn wide-btn" style="background:#0e9f6e;margin-top:8px" ' +
+            'onclick="app.stopProp(event);app.levelUp(\'' + dayId + '\',\'' + e.id + '\')">MOVE UP TO TROY: ' + esc(troyText(e)) + '</button>';
+        }
       } else {
         goalSection += '<div class="goal-set">+ SET GOAL</div>';
       }
